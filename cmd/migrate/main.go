@@ -50,5 +50,4 @@ func main() {
 	if err := goose.Up(db, migrations.Dir); err != nil {
 		logger.Fatal(ctx, appLogger, "run migrations", err)
 	}
-
 }
