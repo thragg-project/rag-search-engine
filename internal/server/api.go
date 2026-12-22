@@ -43,7 +43,7 @@ func NewAPIServer(
 }
 
 func (s *APIServer) RegisterHandlers(
-	entities *handlers.EntityHandler,
+	search *handlers.SearchHandler,
 ) error {
 	s.HTTPErrorHandler = errorHandler(s.log)
 	s.Use(middleware.CORSWithConfig(middleware.CORSConfig{AllowOrigins: []string{"*"}}))
@@ -58,7 +58,7 @@ func (s *APIServer) RegisterHandlers(
 
 	gen.RegisterHandlersWithBaseURL(
 		s,
-		gen.NewStrictHandler(NewAPIHandler(entities), nil),
+		gen.NewStrictHandler(NewAPIHandler(search), nil),
 		"/api/v1",
 	)
 	return nil
@@ -109,6 +109,9 @@ func errorHandler(log *slog.Logger) echo.HTTPErrorHandler {
 		case errors.Is(err, apperrors.ErrNotFound):
 			status = http.StatusNotFound
 			message = "not found"
+		case errors.Is(err, apperrors.ErrDependency):
+			status = http.StatusBadGateway
+			message = http.StatusText(status)
 		case errors.As(err, &httpErr):
 			status = httpErr.Code
 			message = fmt.Sprint(httpErr.Message)

@@ -10,18 +10,14 @@ import (
 	"net/http"
 
 	"github.com/labstack/echo/v4"
-	"github.com/oapi-codegen/runtime"
 	strictecho "github.com/oapi-codegen/runtime/strictmiddleware/echo"
 )
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// Create entity
-	// (POST /entities)
-	CreateEntity(ctx echo.Context) error
-	// Get entity by id
-	// (GET /entities/{entityId})
-	GetEntity(ctx echo.Context, entityId EntityID) error
+	// Search fragments by query and storage IDs
+	// (POST /search)
+	Search(ctx echo.Context) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -29,28 +25,12 @@ type ServerInterfaceWrapper struct {
 	Handler ServerInterface
 }
 
-// CreateEntity converts echo context to params.
-func (w *ServerInterfaceWrapper) CreateEntity(ctx echo.Context) error {
+// Search converts echo context to params.
+func (w *ServerInterfaceWrapper) Search(ctx echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.CreateEntity(ctx)
-	return err
-}
-
-// GetEntity converts echo context to params.
-func (w *ServerInterfaceWrapper) GetEntity(ctx echo.Context) error {
-	var err error
-	// ------------- Path parameter "entityId" -------------
-	var entityId EntityID
-
-	err = runtime.BindStyledParameterWithOptions("simple", "entityId", ctx.Param("entityId"), &entityId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entityId: %s", err))
-	}
-
-	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.GetEntity(ctx, entityId)
+	err = w.Handler.Search(ctx)
 	return err
 }
 
@@ -82,95 +62,70 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 		Handler: si,
 	}
 
-	router.POST(baseURL+"/entities", wrapper.CreateEntity)
-	router.GET(baseURL+"/entities/:entityId", wrapper.GetEntity)
+	router.POST(baseURL+"/search", wrapper.Search)
 
 }
 
-type N400JSONResponse Error
+type ErrorJSONResponse Error
 
-type N404JSONResponse Error
-
-type N500JSONResponse Error
-
-type CreateEntityRequestObject struct {
-	Body *CreateEntityJSONRequestBody
+type SearchRequestObject struct {
+	Body *SearchJSONRequestBody
 }
 
-type CreateEntityResponseObject interface {
-	VisitCreateEntityResponse(w http.ResponseWriter) error
+type SearchResponseObject interface {
+	VisitSearchResponse(w http.ResponseWriter) error
 }
 
-type CreateEntity201JSONResponse Entity
+type Search200JSONResponse SearchResponse
 
-func (response CreateEntity201JSONResponse) VisitCreateEntityResponse(w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(201)
-
-	return json.NewEncoder(w).Encode(response)
-}
-
-type CreateEntity400JSONResponse struct{ N400JSONResponse }
-
-func (response CreateEntity400JSONResponse) VisitCreateEntityResponse(w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(400)
-
-	return json.NewEncoder(w).Encode(response)
-}
-
-type CreateEntity500JSONResponse struct{ N500JSONResponse }
-
-func (response CreateEntity500JSONResponse) VisitCreateEntityResponse(w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(500)
-
-	return json.NewEncoder(w).Encode(response)
-}
-
-type GetEntityRequestObject struct {
-	EntityId EntityID `json:"entityId"`
-}
-
-type GetEntityResponseObject interface {
-	VisitGetEntityResponse(w http.ResponseWriter) error
-}
-
-type GetEntity200JSONResponse Entity
-
-func (response GetEntity200JSONResponse) VisitGetEntityResponse(w http.ResponseWriter) error {
+func (response Search200JSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
 
 	return json.NewEncoder(w).Encode(response)
 }
 
-type GetEntity404JSONResponse struct{ N404JSONResponse }
+type Search400JSONResponse struct{ ErrorJSONResponse }
 
-func (response GetEntity404JSONResponse) VisitGetEntityResponse(w http.ResponseWriter) error {
+func (response Search400JSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type Search404JSONResponse Error
+
+func (response Search404JSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
 
-type GetEntity500JSONResponse struct{ N500JSONResponse }
+type Search500JSONResponse Error
 
-func (response GetEntity500JSONResponse) VisitGetEntityResponse(w http.ResponseWriter) error {
+func (response Search500JSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(500)
 
 	return json.NewEncoder(w).Encode(response)
 }
 
+type Search502JSONResponse Error
+
+func (response Search502JSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(502)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
-	// Create entity
-	// (POST /entities)
-	CreateEntity(ctx context.Context, request CreateEntityRequestObject) (CreateEntityResponseObject, error)
-	// Get entity by id
-	// (GET /entities/{entityId})
-	GetEntity(ctx context.Context, request GetEntityRequestObject) (GetEntityResponseObject, error)
+	// Search fragments by query and storage IDs
+	// (POST /search)
+	Search(ctx context.Context, request SearchRequestObject) (SearchResponseObject, error)
 }
 
 type StrictHandlerFunc = strictecho.StrictEchoHandlerFunc
@@ -185,54 +140,29 @@ type strictHandler struct {
 	middlewares []StrictMiddlewareFunc
 }
 
-// CreateEntity operation middleware
-func (sh *strictHandler) CreateEntity(ctx echo.Context) error {
-	var request CreateEntityRequestObject
+// Search operation middleware
+func (sh *strictHandler) Search(ctx echo.Context) error {
+	var request SearchRequestObject
 
-	var body CreateEntityJSONRequestBody
+	var body SearchJSONRequestBody
 	if err := ctx.Bind(&body); err != nil {
 		return err
 	}
 	request.Body = &body
 
 	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
-		return sh.ssi.CreateEntity(ctx.Request().Context(), request.(CreateEntityRequestObject))
+		return sh.ssi.Search(ctx.Request().Context(), request.(SearchRequestObject))
 	}
 	for _, middleware := range sh.middlewares {
-		handler = middleware(handler, "CreateEntity")
+		handler = middleware(handler, "Search")
 	}
 
 	response, err := handler(ctx, request)
 
 	if err != nil {
 		return err
-	} else if validResponse, ok := response.(CreateEntityResponseObject); ok {
-		return validResponse.VisitCreateEntityResponse(ctx.Response())
-	} else if response != nil {
-		return fmt.Errorf("unexpected response type: %T", response)
-	}
-	return nil
-}
-
-// GetEntity operation middleware
-func (sh *strictHandler) GetEntity(ctx echo.Context, entityId EntityID) error {
-	var request GetEntityRequestObject
-
-	request.EntityId = entityId
-
-	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
-		return sh.ssi.GetEntity(ctx.Request().Context(), request.(GetEntityRequestObject))
-	}
-	for _, middleware := range sh.middlewares {
-		handler = middleware(handler, "GetEntity")
-	}
-
-	response, err := handler(ctx, request)
-
-	if err != nil {
-		return err
-	} else if validResponse, ok := response.(GetEntityResponseObject); ok {
-		return validResponse.VisitGetEntityResponse(ctx.Response())
+	} else if validResponse, ok := response.(SearchResponseObject); ok {
+		return validResponse.VisitSearchResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

@@ -1,26 +1,20 @@
 package heartbeat
 
-import (
-	"context"
+import "context"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-)
-
-type (
-	ReadinessHeartbeat struct {
-		pool *pgxpool.Pool
-	}
-)
-
-func NewReadinessHeartbeat(pool *pgxpool.Pool) *ReadinessHeartbeat {
-	return &ReadinessHeartbeat{
-		pool: pool,
-	}
+type Checker interface {
+	Check(ctx context.Context) error
 }
 
-func (h *ReadinessHeartbeat) Beat(ctx context.Context) error {
-	if err := h.pool.Ping(ctx); err != nil {
-		return err
+type ReadinessHeartbeat struct {
+	dependencies []Checker
+}
+
+func (h ReadinessHeartbeat) Beat(ctx context.Context) error {
+	for _, dependency := range h.dependencies {
+		if err := dependency.Check(ctx); err != nil {
+			return err
+		}
 	}
 	return nil
 }

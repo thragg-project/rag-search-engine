@@ -18,17 +18,18 @@ import (
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"H4sIAAAAAAAC/8xWT2/bPgz9KgZ/v6MRO2m2g2/dVhQBNqAYdityUC0mUWH9mcQECwJ/94GS7cRNumJY",
-	"V+xU1SIp8j3yMQeorXbWoKEA1QGc8EIjoY//3RhStF984rMyUIETtIEcjNAIFWC6lpCDx+9b5VFCRX6L",
-	"OYR6g1qw38p6LQgqUIbezyEHrYzSWw3VNAfaO0xXuEYPbdtyqOCsCRgzmJcl/6mtITTER+Fco2pBypri",
-	"MVjD346v/e9xBRX8VxzLKtJtKG68t90bEkPtleMgUMHC7ESjZMZFYCBoc5iX87//boI3M5ayld0ayQ+/",
-	"e5uCCb0RTRbQ79Bn2Bn2vEXoP3oUhCnHrx0ynI6UisOI5s5bh54UM7USTcAc3MmnA6wUNnLKJ/whtGuY",
-	"6p1otpi64DOaNW1O+yCQV2bNMETX2ch1PstHzXQ1gwsNdNqK930GQ7zl4GEfHrGOVKcK//3SclBy5DXN",
-	"z4frBTyU7LF4CZTYEb+HicYQxBrHoMTWyvqrMzie5NfbnafElsqsLEcfN/MX1hPRZNd3i4zHxoua58ln",
-	"tMGMULtGEGZJq2LDqxonnImimOGtzb71Vtd3C8hhhz6k2NNJOSkZD+vQCKeggqtJObmCPEphLLuIoTsM",
-	"nE1TwrjEkV1IqEaj1IklBvpg5f7VZv3StLZjeFmZn+rrrJy+ntyk+p4XujrmKJO+ls+FG/Ir2Ogoib+2",
-	"ZaMoYFuthd8PoHfEM99iHbjHbnq6lmw/sFcc+nXW8mtrvMDjLdJA4ummvL+c3dGkGDZpuzxjoHwzBk42",
-	"20vIz/8A+Vukft4e9lnUnEvgs0/cPwnBrW+ggkI4VeymEafO6dD/3hic22X7MwAA///DXhusuQgAAA==",
+	"H4sIAAAAAAAC/6xVT0/7OBD9KtbsHqM28IM95MZq0arSIiE4IoTceJIaJbY7HqNmUb77T47b0LTln8TN",
+	"SWbevDfzxnmF0rbOGjTsoXgFQu+s8Tg8XBNZiofSGkbD8Sida3QpWVszf/bWxHe+XGEr4+lPwgoK+GP+",
+	"hjpPX/08ofV9n4FCX5J2EQQKuMN1QM/CklDo0Cg0ZScqqZtACDF+CzHh5Mg6JNaJaoveyxrjkTuHUIBn",
+	"0qYe0gnXQRMqKB7GwMdsF2iXz1gy9BncSC5Xp7BZKsmDQKmUjrRlc7sXwxTwBJ6z2vCTVidYRU2WBr6V",
+	"pVYyFFA1VjKMOCa0S6QYyrjhz5WN1XbY28TsTcAp0fcoqVxtZ/C+xEo2HrODzjS61UOOwkqGhqE4yw+n",
+	"eyM3ug2tWGn2wiEJz5ZkjbNILH2LaXkGrTbbp5GmNox1asI6IHXDOLT5D03Nq/3Avb4m+CetBoqasfWT",
+	"NmvDf13AZ+VauVmk1PNEbfv0FiyJZAcZBKPXAbefoxMOB5OYT5l9NIm0gcc+JPSh4amqjxbuPtW7G9Kg",
+	"Hysm4ocsd+gnmU2Qjhck7g1+nVjasyNC+x06ObHDKR0o2MvORk7HcmKaNpVNvt23ahqA0EbhBpWoSNZt",
+	"JC60ETLwypL+H9XOwD46mDU3Efzu6l+xTb82tTYorm4XkMELkk/gZ7N8lkeR1qGRTkMBv2b57Bdk4CSv",
+	"hqbN/QARj86mbYx9Hm7bhRoZQtKNnv+2qvuxC3p6E/TT9g7Gzqb/h/M8//HiCf70b2IwqKjJBodKLLvd",
+	"JGJXL/L8vRIj590vKEZffCP68lvYl/n5l6Oj50PbSurG4e7ZbtmJ4e4Q0oyuE4t/fOqOR4ruguLhFQI1",
+	"UMBcOj1/OYP+sf89ABoOoczYBwAA",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file
