@@ -1,35 +1,22 @@
 package heartbeat
 
 import (
-	"fmt"
-
-	"github.com/labstack/echo/v4"
+	"net"
+	"net/http"
+	"strconv"
+	"time"
 
 	"github.com/thragg-project/rag-search-engine/pkg/probes"
 )
 
-type ProbesServer struct {
-	Host   string
-	Port   int
-	probes *probes.Probes
-	*echo.Echo
-}
+type ProbesServer struct{ *http.Server }
 
 func NewProbesServer(host string, port int, appProbes *probes.Probes) ProbesServer {
-	e := echo.New()
-	e.HideBanner = true
-	e.HidePort = true
-
-	return ProbesServer{
-		Host:   host,
-		Port:   port,
-		probes: appProbes,
-		Echo:   e,
-	}
+	return ProbesServer{Server: &http.Server{
+		Addr:              net.JoinHostPort(host, strconv.Itoa(port)),
+		Handler:           appProbes.Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+	}}
 }
 
-func (s *ProbesServer) Start() error {
-	address := fmt.Sprintf("%s:%d", s.Host, s.Port)
-	s.Add(echo.GET, "/", echo.WrapHandler(s.probes.Handler()))
-	return s.Echo.Start(address)
-}
+func (s ProbesServer) Start() error { return s.ListenAndServe() }

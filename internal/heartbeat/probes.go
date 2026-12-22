@@ -3,13 +3,15 @@ package heartbeat
 import (
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"github.com/thragg-project/rag-search-engine/pkg/probes"
 )
 
-func NewProbes(pool *pgxpool.Pool) *probes.Probes {
+func NewProbes(dependencies ...Checker) *probes.Probes {
 	appProbes := probes.NewProbes()
-	appProbes.SetReadinessHeartbeat(NewReadinessHeartbeat(pool), time.Second*2, time.Second*3)
+	appProbes.SetReadinessHeartbeat(
+		ReadinessHeartbeat{dependencies: dependencies},
+		5*time.Second,
+		3*time.Second,
+	)
 	return appProbes
 }

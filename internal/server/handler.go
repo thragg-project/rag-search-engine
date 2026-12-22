@@ -2,56 +2,25 @@ package server
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/thragg-project/rag-search-engine/internal/server/gen"
 )
 
-type EntityHandler interface {
-	CreateEntity(
-		ctx context.Context,
-		request gen.CreateEntityRequestObject,
-	) (gen.CreateEntityResponseObject, error)
-	GetEntity(
-		ctx context.Context,
-		request gen.GetEntityRequestObject,
-	) (gen.GetEntityResponseObject, error)
+type SearchHandler interface {
+	Search(ctx context.Context, request gen.SearchRequestObject) (gen.SearchResponseObject, error)
 }
 
-type APIHandler struct {
-	entityHandler EntityHandler
-}
+type APIHandler struct{ searchHandler SearchHandler }
 
-func NewAPIHandler(
-	entityHandler EntityHandler,
-) *APIHandler {
-	return &APIHandler{
-		entityHandler: entityHandler,
-	}
+func NewAPIHandler(searchHandler SearchHandler) *APIHandler {
+	return &APIHandler{searchHandler: searchHandler}
 }
 
 var _ gen.StrictServerInterface = (*APIHandler)(nil)
 
-func (h *APIHandler) CreateEntity(
+func (h *APIHandler) Search(
 	ctx context.Context,
-	request gen.CreateEntityRequestObject,
-) (gen.CreateEntityResponseObject, error) {
-	if h.entityHandler == nil {
-		return nil, notImplemented("entity handler not implemented")
-	}
-	return h.entityHandler.CreateEntity(ctx, request)
-}
-
-func (h *APIHandler) GetEntity(
-	ctx context.Context,
-	request gen.GetEntityRequestObject,
-) (gen.GetEntityResponseObject, error) {
-	if h.entityHandler == nil {
-		return nil, notImplemented("entity handler not implemented")
-	}
-	return h.entityHandler.GetEntity(ctx, request)
-}
-
-func notImplemented(name string) error {
-	return fmt.Errorf("%s is not configured", name)
+	request gen.SearchRequestObject,
+) (gen.SearchResponseObject, error) {
+	return h.searchHandler.Search(ctx, request)
 }
