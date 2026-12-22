@@ -30,10 +30,7 @@ func main() {
 	}
 	slog.SetDefault(appLogger)
 
-	container, err := app.NewContainer(ctx, cfg)
-	if err != nil {
-		logger.Fatal(ctx, appLogger, "create container", err)
-	}
+	container := app.NewContainer(cfg)
 	defer container.Close()
 
 	if err := server.RunServer(
@@ -42,7 +39,7 @@ func main() {
 		cfg.Server.APIPort,
 		cfg.Server.HealthcheckPort,
 		container.Probes,
-		container.EntityService,
+		container.SearchService,
 		appLogger,
 	); err != nil {
 		logger.Fatal(ctx, appLogger, "run server", err)

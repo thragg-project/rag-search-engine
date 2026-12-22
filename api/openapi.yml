@@ -1,138 +1,104 @@
 openapi: 3.0.3
 info:
-  title: Go Template API
+  title: RAG Search Engine API
   version: 1.0.0
-  description: Minimal API contract for the template entity service.
+  description: Search indexed fragments in authorized storages.
 servers:
   - url: /api/v1
-tags:
-  - name: Entities
 paths:
-  /entities:
+  /search:
     post:
-      tags:
-        - Entities
-      operationId: createEntity
-      summary: Create entity
+      operationId: search
+      summary: Search fragments by query and storage IDs
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateEntityRequest"
+              $ref: '#/components/schemas/SearchRequest'
       responses:
-        "201":
-          description: Entity created
+        '200':
+          description: Results grouped by storage
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Entity"
-        "400":
-          $ref: "#/components/responses/400"
-        "500":
-          $ref: "#/components/responses/500"
-  /entities/{entityId}:
-    get:
-      tags:
-        - Entities
-      operationId: getEntity
-      summary: Get entity by id
-      parameters:
-        - $ref: "#/components/parameters/EntityID"
-      responses:
-        "200":
-          description: Entity
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Entity"
-        "404":
-          $ref: "#/components/responses/404"
-        "500":
-          $ref: "#/components/responses/500"
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '502':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
 components:
-  parameters:
-    EntityID:
-      name: entityId
-      in: path
-      required: true
-      schema:
-        type: integer
-        format: int64
-        minimum: 1
   responses:
-    400:
-      description: Invalid request
+    Error:
+      description: Request or dependency failure
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
-    401:
-      description: Not authorized
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-    403:
-      description: Not allowed
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-    404:
-      description: Entity not found
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-    500:
-      description: Internal server error
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
+            $ref: '#/components/schemas/Error'
   schemas:
-    Entity:
+    SearchRequest:
       type: object
       additionalProperties: false
-      required:
-        - id
-        - field1
-        - field2
+      required: [query, storage_ids]
       properties:
-        id:
+        query:
+          type: string
+          minLength: 1
+        storage_ids:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+          description: Maximum hits per storage.
+    SearchResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorageResult'
+    StorageResult:
+      type: object
+      required: [storage_id, matches]
+      properties:
+        storage_id:
           type: integer
           format: int64
-          example: 1
-        field1:
-          type: string
-          minLength: 1
-          example: value
-        field2:
-          type: integer
-          format: int32
-          example: 42
-    CreateEntityRequest:
+        matches:
+          type: array
+          items:
+            $ref: '#/components/schemas/Match'
+    Match:
       type: object
-      additionalProperties: false
-      required:
-        - field1
-        - field2
+      required: [point_id, score, text, metadata]
       properties:
-        field1:
+        point_id:
           type: string
-          minLength: 1
-          example: value
-        field2:
-          type: integer
-          format: int32
-          example: 42
+        score:
+          type: number
+          format: float
+        text:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
     Error:
       type: object
-      additionalProperties: false
-      required:
-        - message
+      required: [message]
       properties:
         message:
           type: string
-          example: error message

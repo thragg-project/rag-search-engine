@@ -20,11 +20,11 @@ func RunServer(
 	host string,
 	apiPort, healthcheckPort int,
 	appProbes *probes.Probes,
-	entityService handlers.EntityService,
+	searchService handlers.SearchService,
 	log *slog.Logger,
 ) error {
 	apiServer := NewAPIServer(host, apiPort, log)
-	if err := apiServer.RegisterHandlers(handlers.NewEntityHandler(entityService)); err != nil {
+	if err := apiServer.RegisterHandlers(handlers.NewSearchHandler(searchService)); err != nil {
 		return err
 	}
 	probesServer := heartbeat.NewProbesServer(host, healthcheckPort, appProbes)
